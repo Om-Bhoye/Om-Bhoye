@@ -1,8 +1,9 @@
 /* Builds the SVGs in assets/ and the README for github.com/Om-Bhoye.
    Every card comes in a light and a dark version in GitHub's own neutral colours, and the README picks the one that
    matches the visitor's GitHub theme. The only colour is the portrait: my photo in its real colours, drawn as
-   contribution-graph cells (data/portrait.png, made by scripts/portrait.mjs). The name is set in Archivo outlines
-   (data/name.json, made by scripts/type.mjs). All copy is in data/profile.json.
+   contribution-graph cells (data/portrait.png, made by scripts/portrait.mjs). The type matches my portfolio: the name
+   is set in Archivo outlines (data/name.json, made by scripts/type.mjs) and everything else in Figtree.
+   All copy is in data/profile.json.
    The contribution calendar is fetched from GitHub on each run; if GitHub can't be reached, the last good copy in
    data/github.json is reused. Plain Node 20+, no dependencies, so the daily workflow needs no install step.
    Motion is played once on load and is off for anyone who asks for reduced motion; every animation starts from its
@@ -20,6 +21,9 @@ const NAME = await readJSON('data/name.json');
 const PORTRAIT = await readJSON('data/portrait.json');
 const PORTRAIT_PNG = (await readFile(at('data/portrait.png'))).toString('base64');
 const LOGIN = PROFILE.login;
+/* how many libraries, frameworks and tools the stack lists, shown in the hero rounded down to the ten: 80 shows as 80+ */
+const TECH = new Set(PROFILE.stack.flatMap(r => r[1])).size;
+const NUMBERS = PROFILE.numbers.map(([v, l]) => [v === '{tech}' ? `${Math.floor(TECH / 10) * 10}+` : v, l]);
 
 /* ---------------------------------------------------------------- look
    GitHub's own Primer colours, so the cards sit in the page like part of it. lv is the contribution scale,
@@ -28,14 +32,20 @@ const THEMES = {
   light: { ink: '#1F2328', text: '#31373D', muted: '#59636E', rule: '#D1D9E0', band: '#F6F8FA', lv: ['#EFF2F5', '#D1D9E0', '#9EA7B3', '#59636E', '#1F2328'] },
   dark: { ink: '#F0F6FC', text: '#D1D7E0', muted: '#9198A1', rule: '#3D444D', band: '#151B23', lv: ['#151B23', '#2A313C', '#535C67', '#949CA6', '#F0F6FC'] }
 };
-const SANS = `-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif`;
+/* Figtree, the text face of my portfolio, embedded in every card (subset, weight axis kept: data/figtree.woff2), with
+   its real advance widths (data/figtree.json) so lines wrap and tags fit exactly. Both are made by a fontTools script
+   from the @fontsource-variable/figtree file. The system stack is only a fallback. */
+const FIGTREE = (await readFile(at('data/figtree.woff2'))).toString('base64');
+const FIG = await readJSON('data/figtree.json');
+const SANS = `Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif`;
+const FACE = `@font-face{font-family:Figtree;font-weight:300 900;src:url(data:font/woff2;base64,${FIGTREE}) format('woff2')}`;
 const W = 840;
 
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const n2 = v => Math.round(v * 100) / 100;
 const dl = s => ` style="animation-delay:${n2(s)}s"`;
-/* rough width of system-UI text, enough to wrap lines safely */
-const textWidth = (s, size, bold) => [...s].reduce((w, ch) => w + (/[A-Z]/.test(ch) ? .64 : /[mw]/.test(ch) ? .8 : /[il.,:;'|! ]/.test(ch) ? .27 : /[0-9]/.test(ch) ? .55 : .5), 0) * size * (bold ? 1.05 : 1);
+/* browsers draw small text a few percent wider than the font's own advances (pixel rounding), so measure 5% wide */
+const textWidth = (s, size, bold) => { const adv = FIG.widths[bold ? '600' : '400']; return [...s].reduce((w, ch) => w + (adv[ch] ?? 560), 0) / FIG.upm * size * 1.05; };
 const wrapAt = (text, size, max, bold) => { const out = []; let line = ''; for (const w of text.split(' ')) { const next = line ? line + ' ' + w : w; if (textWidth(next, size, bold) > max && line) { out.push(line); line = w; } else line = next; } if (line) out.push(line); return out; };
 /* balanced: the narrowest measure that still needs no extra line, so a paragraph never ends on a lone word */
 const wrap = (text, size, max, bold) => { const n = wrapAt(text, size, max, bold).length; let m = max; while (m > max * .6 && wrapAt(text, size, m - 4, bold).length === n) m -= 4; return wrapAt(text, size, m, bold); };
@@ -52,7 +62,7 @@ function svg(w, h, label, t, { defs = '', css = '', body = '' }) {
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${n2(h)}" viewBox="0 0 ${w} ${n2(h)}" fill="none" role="img" aria-label="${esc(label)}">
 <title>${esc(label)}</title>
 <defs>${defs}</defs>
-<style>text{font-family:${SANS};fill:${t.text}}.ink{fill:${t.ink}}.mu{fill:${t.muted}}.sb{font-weight:600}${MOTION}${css}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<style>${FACE}text{font-family:${SANS};fill:${t.text}}.ink{fill:${t.ink}}.mu{fill:${t.muted}}.sb{font-weight:600}${MOTION}${css}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
 ${body}
 </svg>`;
 }
@@ -137,18 +147,19 @@ function hero(t) {
   b += rule(t, 0, W, sy, 1.6);
   defs.push(`<clipPath id="numclip"><rect x="0" y="${n2(sy + 8)}" width="${W}" height="46"/></clipPath>`);
   b += `<g clip-path="url(#numclip)">`;
-  PROFILE.numbers.forEach(([v], i) => { b += `<text x="${i * 212}" y="${n2(sy + 46)}" font-size="30" class="ink sb u"${dl(1.8 + i * .1)}>${esc(v)}</text>`; });
+  NUMBERS.forEach(([v], i) => { b += `<text x="${i * 212}" y="${n2(sy + 46)}" font-size="30" class="ink sb u"${dl(1.8 + i * .1)}>${esc(v)}</text>`; });
   b += `</g>`;
-  PROFILE.numbers.forEach(([, label], i) => { b += `<text x="${i * 212}" y="${n2(sy + 69)}" font-size="13.5" class="mu f"${dl(2 + i * .1)}>${esc(label)}</text>`; });
-  return svg(W, sy + 80, `Om Bhoye. ${PROFILE.role.join(' ')} ${PROFILE.intro} Portrait drawn in contribution cells.`, t, { defs: defs.join(''), css: css.join(''), body: b });
+  let most = 1;
+  NUMBERS.forEach(([, label], i) => { const ls = wrap(label, 13.5, 196); most = Math.max(most, ls.length); ls.forEach((l, k) => { b += `<text x="${i * 212}" y="${n2(sy + 69 + k * 18)}" font-size="13.5" class="mu f"${dl(2 + i * .1)}>${esc(l)}</text>`; }); });
+  return svg(W, sy + 80 + (most - 1) * 18, `Om Bhoye. ${PROFILE.role.join(' ')} ${PROFILE.intro} ${NUMBERS.map(([v, l]) => `${v} ${l}`).join(', ')}. Portrait drawn in contribution cells.`, t, { defs: defs.join(''), css: css.join(''), body: b });
 }
 
-/* ---------------------------------------------------------------- what I take on */
-function services(t) {
+/* ---------------------------------------------------------------- what I can build */
+function build(t) {
   const colW = 396, gap = 48, lh = 21;
   let b = '', y = 0, row = 0;
-  for (let i = 0; i < PROFILE.services.length; i += 2, row++) {
-    const pair = PROFILE.services.slice(i, i + 2).map(([title, d]) => ({ title, lines: wrap(d, 14.5, colW) }));
+  for (let i = 0; i < PROFILE.build.length; i += 2, row++) {
+    const pair = PROFILE.build.slice(i, i + 2).map(([title, d]) => ({ title, lines: wrap(d, 14.5, colW) }));
     pair.forEach((p, j) => {
       const x = j * (colW + gap), d = .15 + row * .14 + j * .07;
       b += rule(t, x, x + colW, y, d) + `<g class="f"${dl(d + .25)}><text x="${x}" y="${y + 32}" font-size="15.5" class="ink sb">${esc(p.title)}</text>`;
@@ -157,24 +168,33 @@ function services(t) {
     });
     y += 57 + (Math.max(...pair.map(p => p.lines.length)) - 1) * lh + 26;
   }
-  return svg(W, y, 'What I take on: ' + PROFILE.services.map(s => s[0]).join(', ') + '.', t, { body: b });
+  return svg(W, y, 'What I can build: ' + PROFILE.build.map(s => s[0]).join(', ') + '.', t, { body: b });
 }
 
-/* ---------------------------------------------------------------- work so far, by kind */
-function work(t) {
-  const max = Math.max(...PROFILE.work.map(w => w[1])), bx = 560, bw = 236, lh = 19;
+/* ---------------------------------------------------------------- built so far: nine domains, four features each
+   Every feature has a cell that lights up as the card loads; after that a slow wave keeps passing through the
+   cells from left to right, like activity moving across a contribution graph. */
+function domains(t) {
+  const cols = 3, gap = 36, colW = (W - gap * (cols - 1)) / cols, lh = 19, cell = 9, tx = 19;
+  const css = `.c{animation:lit .35s ease-out backwards,wv 7s ease-in-out infinite}@keyframes lit{from{fill:${t.lv[0]}}}@keyframes wv{0%,82%,100%{opacity:1}90%{opacity:.25}}`;
   let b = '', y = 0;
-  PROFILE.work.forEach(([label, n, desc], i) => {
-    const lines = wrap(desc, 13.5, 500), d = .15 + i * .1;
-    b += rule(t, 0, W, y, d);
-    b += `<g class="f"${dl(d + .2)}><text x="0" y="${y + 27}" font-size="15.5" class="ink sb">${esc(label)}</text>`;
-    lines.forEach((l, k) => { b += `<text x="0" y="${y + 49 + k * lh}" font-size="13.5" class="mu">${esc(l)}</text>`; });
-    b += `</g><rect x="${bx}" y="${y + 20}" width="${bw}" height="6" rx="3" fill="${t.lv[0]}"/><rect x="${bx}" y="${y + 20}" width="${n2(Math.max(6, bw * n / max))}" height="6" rx="3" fill="${t.ink}" class="d"${dl(d + .3)}/>`;
-    b += `<text x="${W}" y="${y + 28}" font-size="17" class="ink sb f" text-anchor="end"${dl(d + .5)}>${n}</text>`;
-    y += 49 + (lines.length - 1) * lh + 17;
-  });
-  b += rule(t, 0, W, y, .15 + PROFILE.work.length * .1);
-  return svg(W, y + 1, 'Work so far: ' + PROFILE.work.map(([l, n]) => `${l}, ${n}`).join('; ') + '.', t, { body: b });
+  for (let r = 0; r * cols < PROFILE.domains.length; r++) {
+    let rowH = 0;
+    PROFILE.domains.slice(r * cols, r * cols + cols).forEach(([title, feats], j) => {
+      const x = n2(j * (colW + gap)), d = .15 + r * .25 + j * .1;
+      b += rule(t, x, x + colW, y, d) + `<text x="${x}" y="${y + 31}" font-size="15.5" class="ink sb f"${dl(d + .2)}>${esc(title)}</text>`;
+      let fy = y + 58;
+      feats.forEach((f, k) => {
+        const lines = wrap(f, 13.5, colW - tx - 2), lit = d + .45 + k * .12, wave = 3 + (j / cols) * 1.4 + r * .45 + k * .12;
+        b += `<rect x="${x}" y="${fy - cell}" width="${cell}" height="${cell}" rx="2" fill="${t.ink}" class="c" style="animation-delay:${n2(lit)}s,${n2(wave)}s"/>`;
+        b += `<g class="f"${dl(lit + .05)}>` + lines.map((l, m) => `<text x="${n2(x + tx)}" y="${fy + m * lh}" font-size="13.5">${esc(l)}</text>`).join('') + `</g>`;
+        fy += lines.length * lh + 7;
+      });
+      rowH = Math.max(rowH, fy - y);
+    });
+    y += rowH + 22;
+  }
+  return svg(W, y - 22, 'Built so far. ' + PROFILE.domains.map(([d, f]) => `${d}: ${f.join(', ')}.`).join(' '), t, { css, body: b });
 }
 
 /* ---------------------------------------------------------------- how I work */
@@ -190,28 +210,36 @@ function steps(t) {
     const x = i * colW, d = .3 + i * (1.6 / (list.length - 1)) * .95;
     b += `<rect x="${x}" y="6" width="${cell}" height="${cell}" rx="2.5" fill="${t.ink}" class="st"${dl(d)}/>`;
     b += `<rect x="${x - 4.5}" y="1.5" width="${cell + 9}" height="${cell + 9}" rx="5" stroke="${t.ink}" stroke-width="1.2" class="ring"${dl(2.4 + i * 2)}/>`;
-    const lines = wrap(desc, 14, 186);
-    b += `<g class="f"${dl(d + .2)}><text x="${x}" y="48" font-size="13" class="mu">Step ${i + 1}</text><text x="${x}" y="72" font-size="15.5" class="ink sb">${esc(title)}</text>`;
-    lines.forEach((l, k) => { b += `<text x="${x}" y="${96 + k * 20}" font-size="14" class="mu">${esc(l)}</text>`; });
+    const heads = wrap(title, 15.5, 186, true), lines = wrap(desc, 14, 186), dy = 96 + (heads.length - 1) * 21;
+    b += `<g class="f"${dl(d + .2)}><text x="${x}" y="48" font-size="13" class="mu">Step ${i + 1}</text>`;
+    heads.forEach((l, k) => { b += `<text x="${x}" y="${72 + k * 21}" font-size="15.5" class="ink sb">${esc(l)}</text>`; });
+    lines.forEach((l, k) => { b += `<text x="${x}" y="${dy + k * 20}" font-size="14" class="mu">${esc(l)}</text>`; });
     b += `</g>`;
-    h = Math.max(h, 96 + (lines.length - 1) * 20 + 12);
+    h = Math.max(h, dy + (lines.length - 1) * 20 + 12);
   });
   return svg(W, h, 'How I work: ' + list.map(([s, d], i) => `${i + 1}. ${s}: ${d}`).join(' '), t, { css, body: b });
 }
 
 /* ---------------------------------------------------------------- stack */
+/* each row's tags drop into place one after another, as if the stack were being typed out */
 function stack(t) {
-  const lx = 168, lh = 21;
+  const lx = 168, chH = 26, pad = 11, gapX = 6, gapY = 7, fs = 13;
+  const css = `.cp{animation:cp .45s cubic-bezier(.2,.7,.2,1) backwards}@keyframes cp{from{opacity:0;transform:translateY(7px)}}`;
   let b = '', y = 0;
   PROFILE.stack.forEach(([label, items], i) => {
-    const lines = wrap(items, 14.5, W - lx), d = .15 + i * .1;
-    b += rule(t, 0, W, y, d) + `<g class="f"${dl(d + .2)}><text x="0" y="${y + 27}" font-size="14" class="mu">${esc(label)}</text>`;
-    lines.forEach((l, k) => { b += `<text x="${lx}" y="${y + 27 + k * lh}" font-size="14.5" class="ink">${esc(l)}</text>`; });
-    b += `</g>`;
-    y += 42 + (lines.length - 1) * lh;
+    const d = .15 + i * .16;
+    let cx = lx, cy = y + 12;
+    b += rule(t, 0, W, y, d) + `<text x="0" y="${n2(y + 12 + chH / 2 + 4.5)}" font-size="14" class="mu f"${dl(d + .15)}>${esc(label)}</text>`;
+    items.forEach((it, j) => {
+      const w = n2(textWidth(it, fs) + pad * 2);
+      if (cx + w > W && cx > lx) { cx = lx; cy += chH + gapY; }
+      b += `<g class="cp"${dl(d + .2 + j * .035)}><rect x="${n2(cx + .5)}" y="${n2(cy + .5)}" width="${n2(w - 1)}" height="${chH - 1}" rx="${(chH - 1) / 2}" stroke="${t.rule}"/><text x="${n2(cx + w / 2)}" y="${n2(cy + chH / 2 + 4.5)}" font-size="${fs}" class="ink" text-anchor="middle">${esc(it)}</text></g>`;
+      cx += w + gapX;
+    });
+    y = cy + chH + 12;
   });
-  b += rule(t, 0, W, y, .15 + PROFILE.stack.length * .1);
-  return svg(W, y + 1, 'Stack. ' + PROFILE.stack.map(([l, v]) => `${l}: ${v}.`).join(' '), t, { body: b });
+  b += rule(t, 0, W, y, .15 + PROFILE.stack.length * .16);
+  return svg(W, y + 1, `Stack, ${TECH} libraries, frameworks and tools. ` + PROFILE.stack.map(([l, v]) => `${l}: ${v.join(', ')}.`).join(' '), t, { css, body: b });
 }
 
 /* ---------------------------------------------------------------- the contribution graph, annotated */
@@ -252,21 +280,21 @@ function graph(g, t) {
 /* ---------------------------------------------------------------- readme */
 function readme() {
   const pic = (name, alt) => `<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/${name}-dark.svg"><img src="./assets/${name}-light.svg" width="100%" alt="${esc(alt)}"></picture>`;
-  const S = PROFILE.site, C = PROFILE.contact, N = PROFILE.graphNote;
+  const S = PROFILE.site, M = PROFILE.more, N = PROFILE.graphNote;
   return `<!-- Generated by scripts/build.mjs from data/*.json. Edit those, not this file. -->
 <a href="${S}">${pic('hero', `Om Bhoye. ${PROFILE.role.join(' ')} ${PROFILE.intro}`)}</a>
 
-### What I take on
+### What I can build
 
-${PROFILE.servicesIntro}
+${PROFILE.buildIntro}
 
-${pic('services', 'What I take on: ' + PROFILE.services.map(s => s[0]).join(', ') + '.')}
+${pic('build', 'What I can build: ' + PROFILE.build.map(s => s[0]).join(', ') + '.')}
 
-### Work so far
+### Built so far
 
-${PROFILE.workIntro}
+${PROFILE.domainsIntro}
 
-${pic('work', 'Work so far: ' + PROFILE.work.map(([l, n]) => `${l}, ${n}`).join('; ') + '.')}
+${pic('domains', 'Built so far, by domain: ' + PROFILE.domains.map(d => d[0]).join(', ') + '.')}
 
 **Industries:** ${PROFILE.industries}
 
@@ -278,7 +306,7 @@ ${pic('process', 'How I work: ' + PROFILE.process.map(([s]) => s).join(', then '
 
 ### Stack
 
-${pic('stack', 'Frontend, backend, Web3, AI and ML, payments, data and cloud, automation and delivery tools I work with.')}
+${pic('stack', `${TECH} libraries, frameworks and tools I work with, from frontend, backend and Web3 to AI and ML, payments, data and cloud, automation and delivery.`)}
 
 ### About my contribution graph
 
@@ -286,11 +314,9 @@ ${N.text}
 
 ${pic('graph', `My contribution graph for the last year. Marked: ${N.label}.`)}
 
-### ${C.title}
+### ${M.title}
 
-${C.text}
-
-Email **[${PROFILE.email}](mailto:${PROFILE.email}?subject=Project%20enquiry)** or see more of my work on **[my portfolio](${S})**.
+${M.text} **[my portfolio](${S})**. Email: **[${PROFILE.email}](mailto:${PROFILE.email})**
 `;
 }
 
@@ -301,8 +327,8 @@ for (const f of await readdir(at('assets'))) if (f.endsWith('.svg')) await unlin
 const out = {};
 for (const [mode, t] of Object.entries(THEMES)) {
   out[`hero-${mode}.svg`] = hero(t);
-  out[`services-${mode}.svg`] = services(t);
-  out[`work-${mode}.svg`] = work(t);
+  out[`build-${mode}.svg`] = build(t);
+  out[`domains-${mode}.svg`] = domains(t);
   out[`process-${mode}.svg`] = steps(t);
   out[`stack-${mode}.svg`] = stack(t);
   out[`graph-${mode}.svg`] = graph(g, t);

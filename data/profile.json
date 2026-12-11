@@ -3,68 +3,69 @@
   "site": "https://portfolio-rosy-zeta-91.vercel.app",
   "email": "ombhoye239@gmail.com",
   "role": ["Full-stack, Web3 and AI developer", "and technical lead, based in Pune."],
-  "intro": "I design and build SaaS platforms, smart contracts, AI features and trading systems, and lead the teams that ship them, for clients in Australia, Malaysia, the UAE and the US.",
+  "intro": "I design and build SaaS platforms, smart contracts, AI features and trading systems, and lead the teams that ship them, for startups and businesses in several countries.",
   "facts": [
     ["Focus", "Full-stack platforms, Web3 and applied AI"],
     ["Roles", "Developer, technical lead, architect, PM"],
     ["Credentials", "Patent filed, ICTIS 2026 paper, NASA Space Apps"],
     ["Study", "B.Tech CSE (AI and ML), VIT Pune, 2027"],
-    ["Open to", "New builds, takeovers and long-term care"]
+    ["Open to", "Roles, contracts and collaborations"]
   ],
   "numbers": [
     ["53", "projects built"],
-    ["2.5", "years of paid client work"],
-    ["4", "client countries"],
-    ["3–5", "developers per team I've led"]
+    ["10+", "built in client and company accounts"],
+    ["{tech}", "libraries, frameworks and tools"],
+    ["2.5", "years of paid client work"]
   ],
-  "servicesIntro": "New builds, takeovers of existing code, and long-term care for products already in production.",
-  "services": [
-    ["Smart contracts and Web3", "Solidity contracts, wallet login, token utilities, rewards and referral systems, and dApp dashboards on EVM, TRON and Polygon."],
-    ["Full-stack platforms", "Next.js front ends, NestJS, Node.js or FastAPI backends, PostgreSQL, auth, Stripe subscriptions and admin dashboards."],
-    ["AI features", "LLM assistants, search over your documents (RAG), OCR pipelines and computer-vision models in the product you already have."],
-    ["Maintenance and care", "Updates, bug fixes, uptime monitoring, backups, performance and security patches, and maintenance mode during upgrades."],
-    ["Takeover of existing code", "I pick up a codebase someone else started, fix what is broken, document it and keep shipping."],
-    ["Interfaces and front end", "Responsive, animated and accessible interfaces that look exactly as designed, from GSAP motion to Three.js."],
-    ["Technical lead", "Discovery, architecture, sprint planning, code review and a weekly update you can actually read."],
-    ["Automation and trading systems", "MetaTrader 5 Expert Advisors, browser extensions, scrapers and data pipelines."]
+  "buildIntro": "Products end to end, from the contract, model or API to the interface people use.",
+  "build": [
+    ["Smart contracts and dApps", "Solidity contracts, token utilities, wallet login, rewards and referral systems, and dApp dashboards on EVM, TRON and Polygon."],
+    ["Full-stack SaaS", "Next.js front ends with NestJS, Node.js or FastAPI backends, PostgreSQL, auth, subscriptions and admin dashboards."],
+    ["AI inside products", "LLM assistants, RAG search over documents, OCR pipelines and computer-vision models wired into real workflows."],
+    ["Payments and billing", "Stripe subscriptions, UPI QR billing and crypto wallet flows, with the dashboards and reports around them."],
+    ["Real-time and offline-first systems", "Live updates over Socket.IO, offline-first data and sync, and multi-branch reporting for operations teams."],
+    ["Trading and automation", "MetaTrader 5 Expert Advisors, backtesting tools, browser extensions, scrapers and data pipelines."],
+    ["Interactive front ends", "Responsive, animated and accessible interfaces, from GSAP motion to Three.js and WebGL."],
+    ["Technical leadership", "Architecture, sprint planning, code review and delivery for development teams, and care after launch."]
   ],
-  "workIntro": "53 projects since 2024, for startups, agencies and established businesses. Counts by kind of work, from my portfolio's project index.",
-  "work": [
-    ["Websites and web apps", 18, "Company, agency, studio and booking sites, from scroll-driven brand pages to editable multi-page builds"],
-    ["AI and machine learning", 8, "Candidate ranking and OCR, computer vision, reinforcement learning research and semantic search"],
-    ["Web3 and blockchain", 7, "Ecosystem front ends, community platforms with wallet login, smart contracts and token utilities"],
-    ["SaaS platforms", 6, "Exam preparation, restaurant operations, engineering automation and trader toolkits"],
-    ["Trading systems", 6, "MetaTrader 5 Expert Advisors, trading assistants and strategy specifications"],
-    ["Hackathons and college", 4, "Including team lead at NASA Space Apps 2026"],
-    ["Tools and extensions", 3, "Chrome extensions for lead extraction, media capture and page prototyping"],
-    ["Mobile", 1, "Flutter app for driver dues and ride payments"]
+  "domainsIntro": "53 projects across nine domains, more than ten of them built inside client and company accounts. A few of the features I've shipped in each.",
+  "domains": [
+    ["Web3 and blockchain", ["Solidity contracts and token utilities", "Wallet login with wagmi, viem and Reown", "Courses, tasks, leaderboards and referrals", "Ecosystem sites and admin panels"]],
+    ["SaaS platforms", ["Timed mock exams with scoring", "Candidate analytics and PDF reports", "Inventory, payroll and multi-branch reports", "Admin panels and dashboards"]],
+    ["AI and machine learning", ["LLM assistants and RAG search", "OCR resume parsing and candidate ranking", "YOLO and CNN detection on thermal images", "Reinforcement learning for power flow"]],
+    ["Payments and billing", ["Stripe subscriptions with Clerk sign-in", "UPI QR billing at the counter", "Wallet connect and on-chain rewards", "Dues and ride payment tracking"]],
+    ["Trading and fintech", ["MetaTrader 5 Expert Advisors in MQL5", "Backtesting and risk calculators", "AI trade journals and analytics", "Market news and macro intelligence"]],
+    ["Real-time and offline-first", ["Offline-first restaurant operations", "Kitchen display and table management", "Real-time sync and session handling", "Analytics dashboards and charts"]],
+    ["Interactive and 3D", ["A custom WebGL globe", "Earth data turned into sound", "Scroll-driven sites with GSAP", "Three.js and Framer Motion interfaces"]],
+    ["Automation and tools", ["Chrome extensions for lead extraction", "Media capture and page prototyping", "Web scraping and data pipelines", "Workbooks turned into DXF drawings"]],
+    ["Websites and web apps", ["Sites for companies, agencies and studios", "Booking and WhatsApp enquiry flows", "Blogs and pages editable without code", "Responsive, accessible layouts"]]
   ],
   "industries": "Medical education, restaurants and retail, engineering, Web3 and digital assets, trading and fintech, hiring and HR, energy research, events, security and professional services.",
   "processIntro": "Simple and visible from start to finish.",
   "process": [
-    ["A short call", "Twenty minutes on what you're building and what's blocking you."],
-    ["A written scope", "What I'll build, how long and what it costs, agreed before work starts."],
-    ["Weekly demos", "Progress on a live staging link every week. No surprises."],
-    ["Launch and care", "Deployment, documentation, handover, and maintenance if you want it."]
+    ["Discovery and architecture", "Requirements, data model and system design, agreed before any code."],
+    ["Short sprints", "Reviewed pull requests and a live staging link every week."],
+    ["Launch", "Deployment, monitoring, documentation and a clean handover."],
+    ["Long-term care", "Updates, fixes, performance and security patches after launch."]
   ],
   "stack": [
-    ["Frontend", "TypeScript, JavaScript, Next.js (App Router, SSR), React, Tailwind CSS, Radix and shadcn/ui, Redux, Framer Motion, GSAP, Three.js, WebGL, D3.js, Recharts, Web Audio API"],
-    ["Backend", "Node.js, NestJS, Express.js, FastAPI, Flask, Spring Boot, Java, Python, REST APIs, Socket.IO for real-time"],
-    ["Web3", "Solidity, smart contract design, testing and deployment, EVM, Polygon, TRON, wagmi, viem, Ethers.js, Reown AppKit"],
-    ["AI and ML", "OpenAI and Gemini APIs, LLM assistants and RAG, TensorFlow, Ultralytics YOLO, CNNs, OpenCV, Tesseract OCR, deep reinforcement learning, semantic and knowledge-graph search"],
-    ["Payments and auth", "Stripe subscriptions and billing, UPI QR billing, crypto wallet login and on-chain rewards, Clerk"],
-    ["Data and cloud", "PostgreSQL, SQL, Prisma, Supabase, MongoDB, Redis, Neo4j, OpenSearch, Firebase, AWS S3, Cloudflare R2, Docker, Vercel"],
-    ["Automation", "MQL5 and MetaTrader 5, Chrome Extensions API, web scraping, data pipelines, DXF drawing automation"],
-    ["Mobile and delivery", "Flutter, Dart, CI/CD, Agile and Scrum, code review, solution architecture, website maintenance"]
+    ["Frontend", ["TypeScript", "JavaScript", "React", "Next.js", "Vite", "Tailwind CSS", "shadcn/ui", "Radix UI", "Redux", "Framer Motion", "GSAP", "Three.js", "WebGL", "D3.js", "Recharts", "Web Audio API", "HTML", "CSS"]],
+    ["Backend", ["Node.js", "NestJS", "Express.js", "FastAPI", "Flask", "Spring Boot", "Java", "Python", "REST APIs", "Socket.IO"]],
+    ["Web3", ["Solidity", "Smart contracts", "EVM", "Polygon", "TRON", "Ethers.js", "wagmi", "viem", "Reown AppKit"]],
+    ["AI and ML", ["OpenAI API", "Gemini API", "LLMs", "RAG", "TensorFlow", "Ultralytics YOLO", "CNNs", "OpenCV", "Tesseract OCR", "Reinforcement learning", "Semantic search", "Knowledge graphs"]],
+    ["Payments and auth", ["Stripe subscriptions", "UPI QR billing", "Crypto wallet login", "On-chain rewards", "Clerk"]],
+    ["Data and cloud", ["PostgreSQL", "SQL", "Prisma", "Supabase", "MongoDB", "Redis", "Neo4j", "OpenSearch", "Firebase", "AWS S3", "Cloudflare R2", "Docker", "Vercel"]],
+    ["Automation", ["MQL5", "MetaTrader 5", "Chrome Extensions API", "Web scraping", "Data pipelines", "DXF automation"]],
+    ["Mobile and delivery", ["Flutter", "Dart", "Git", "CI/CD", "Agile and Scrum", "Code review", "Solution architecture"]]
   ],
   "graphNote": {
     "from": "2026-04-01",
     "to": "2026-11-30",
     "label": "April to November 2026: leading, reviewing and shipping from client accounts",
-    "text": "The quieter stretch from April to November 2026 is when I was leading client projects rather than committing from this account. I reviewed pull requests, planned sprints and managed delivery for the teams, and the code we shipped lives in the clients' and companies' own GitHub accounts and organisations, so it doesn't appear on this graph."
+    "text": "This graph shows only part of my work. More than ten of the platforms I've built were committed from client and company GitHub accounts, under their organisations and email addresses, because those clients keep their code private. The quieter stretch from April to November 2026 is when I was leading client projects: reviewing pull requests, planning sprints and managing delivery for the teams, while the code went out from the clients' own accounts."
   },
-  "contact": {
-    "title": "Have something to build?",
-    "text": "A new product, a smart contract, an AI feature, or a site that needs looking after. Tell me about it. I reply within a day, and the first call is free."
+  "more": {
+    "title": "More of my work",
+    "text": "Live platforms and the full project index are on"
   }
 }

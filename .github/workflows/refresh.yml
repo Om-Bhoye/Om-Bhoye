@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/build.mjs', 'data/profile.json', 'data/name.json', 'data/portrait.json', 'data/portrait.png']
+    paths: ['scripts/build.mjs', 'data/profile.json', 'data/name.json', 'data/portrait.json', 'data/portrait.png', 'data/figtree.json', 'data/figtree.woff2']
 
 permissions:
   contents: write
