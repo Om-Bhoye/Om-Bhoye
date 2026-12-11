@@ -1,0 +1,36 @@
+# Rebuilds the profile SVGs from live GitHub data once a day, and whenever the generator or its data changes.
+name: Refresh profile
+
+on:
+  schedule:
+    - cron: '30 0 * * *'          # 06:00 in India
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/build.mjs', 'data/profile.json', 'data/name.json', 'data/portrait.json', 'data/portrait.png']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the SVGs
+        run: node scripts/build.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit if anything changed
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets README.md data/github.json
+          git diff --cached --quiet || { git commit -m 'Refresh profile stats'; git push; }

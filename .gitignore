@@ -1,0 +1,5 @@
+node_modules/
+preview.html
+.claude/
+# the source photo stays on this machine; only the generated cell portrait (data/portrait.json) is published
+src/
