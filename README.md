@@ -15,6 +15,10 @@ Products end to end, from the contract, model or API to the interface people use
 
 **Industries:** Medical education, restaurants and retail, engineering, Web3 and digital assets, trading and fintech, hiring and HR, energy research, events, security and professional services.
 
+### Building now
+
+**FBI Hotel (working title):** a co-op Roblox game where undercover FBI agents hunt a disguised killer in a busy hotel. Built in Luau. In development.
+
 ### How I work
 
 Simple and visible from start to finish.
