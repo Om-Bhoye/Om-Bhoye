@@ -298,10 +298,6 @@ ${pic('domains', 'Built so far, by domain: ' + PROFILE.domains.map(d => d[0]).jo
 
 **Industries:** ${PROFILE.industries}
 
-### Building now
-
-**FBI Hotel (working title):** a co-op Roblox game where undercover FBI agents hunt a disguised killer in a busy hotel. Built in Luau. In development.
-
 ### How I work
 
 ${PROFILE.processIntro}
